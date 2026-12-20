@@ -13,6 +13,13 @@
    "name": "7 flower bouquet",
    "price": 250,
    "img": "images/mxvnii13.jpg"
+  },
+  {
+   "id": "mxvnjsqg",
+   "cat": "bouquet",
+   "name": "25 flower bouquet",
+   "price": 750,
+   "img": "images/mxvnjsqg.jpg"
   }
  ]
 }
