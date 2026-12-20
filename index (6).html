@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Watermark Uploader</title>
+<style>
+  :root { --logo: none; --bg: #fff5f8; --ink: #2b2b2b; --accent: #e91e63; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+  /* Background logo watermark (poore page e) */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: var(--logo);
+    background-repeat: repeat; background-size: 140px;
+    opacity: 0.08;
+  }
+  main { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { color: var(--accent); margin: 8px 0 18px; }
+  .box { background: #fff; border: 1px solid #f3c6d4; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+  .box h2 { margin: 0 0 10px; font-size: 18px; }
+  input[type=file] { width: 100%; padding: 10px; border: 2px dashed #f3a6bd; border-radius: 10px; background: #fff8fa; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+  button.light { background: #eee; color: #333; }
+  .hint { font-size: 13px; color: #777; margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #f3c6d4; }
+  .imgwrap { position: relative; line-height: 0; }
+  .imgwrap img.photo { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .imgwrap img.wm { position: absolute; right: 8px; bottom: 8px; width: 22%; max-width: 70px; opacity: .7; pointer-events: none; }
+  .card .row { display: flex; gap: 8px; padding: 10px; }
+  #logoPreview { height: 60px; margin-top: 10px; display: none; border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Logo Watermark Uploader</h1>
+
+  <div class="box">
+    <h2>1) Logo upload koro (ekbar)</h2>
+    <input type="file" id="logoInput" accept="image/*">
+    <img id="logoPreview" alt="logo preview">
+    <div class="hint">Logo ta page er background e ar sob photo te auto boshbe. Sobar jonno permanent korte repo te <b>logo.png</b> naam e upload koro.</div>
+    <div style="margin-top:10px"><button class="light" id="clearLogo">Logo remove</button></div>
+  </div>
+
+  <div class="box">
+    <h2>2) Photo upload koro</h2>
+    <input type="file" id="photoInput" accept="image/*" multiple>
+    <div class="hint">Jotogulo photo upload korbe, protiter upor logo boshe jabe.</div>
+  </div>
+
+  <div class="grid" id="gallery"></div>
+</main>
+
+<script>
+  const root = document.documentElement;
+  const logoPreview = document.getElementById('logoPreview');
+  let logoSrc = null;
+
+  function setLogo(src) {
+    logoSrc = src;
+    if (src) {
+      root.style.setProperty('--logo', 'url("' + src + '")');
+      logoPreview.src = src;
+      logoPreview.style.display = 'block';
+    } else {
+      root.style.setProperty('--logo', 'none');
+      logoPreview.style.display = 'none';
+    }
+    document.querySelectorAll('img.wm').forEach(function (w) {
+      if (src) { w.src = src; w.style.display = ''; } else { w.style.display = 'none'; }
+    });
+  }
+
+  // Page load e: age save kora logo, na thakle repo er logo.png
+  (function init() {
+    let saved = null;
+    try { saved = localStorage.getItem('siteLogo'); } catch (e) {}
+    if (saved) { setLogo(saved); return; }
+    const test = new Image();
+    test.onload = function () { setLogo('logo.png'); };
+    test.src = 'logo.png';
+  })();
+
+  document.getElementById('logoInput').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      setLogo(reader.result);
+      try { localStorage.setItem('siteLogo', reader.result); } catch (err) {}
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('clearLogo').addEventListener('click', function () {
+    try { localStorage.removeItem('siteLogo'); } catch (e) {}
+    setLogo(null);
+  });
+
+  document.getElementById('photoInput').addEventListener('change', function (e) {
+    Array.from(e.target.files).forEach(addPhoto);
+    e.target.value = '';
+  });
+
+  function addPhoto(file) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML =
+        '<div class="imgwrap">' +
+          '<img class="photo" alt="photo">' +
+          '<img class="wm" alt="logo">' +
+        '</div>' +
+        '<div class="row">' +
+          '<button class="dl">Download</button>' +
+          '<button class="light rm">Delete</button>' +
+        '</div>';
+      const photo = card.querySelector('.photo');
+      const wm = card.querySelector('.wm');
+      photo.src = reader.result;
+      if (logoSrc) wm.src = logoSrc; else wm.style.display = 'none';
+      card.querySelector('.rm').onclick = function () { card.remove(); };
+      card.querySelector('.dl').onclick = function () { download(photo.src, file.name); };
+      document.getElementById('gallery').prepend(card);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Logo soho photo download (canvas diye)
+  function download(photoSrc, name) {
+    const img = new Image();
+    img.onload = function () {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      function save() {
+        c.toBlob(function (blob) {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'logo-' + name.replace(/\.[^.]+$/, '') + '.png';
+          a.click();
+        }, 'image/png');
+      }
+      if (!logoSrc) { save(); return; }
+      const lg = new Image();
+      lg.onload = function () {
+        const w = c.width * 0.2;
+        const h = w * (lg.naturalHeight / lg.naturalWidth);
+        const pad = c.width * 0.03;
+        ctx.globalAlpha = 0.7;
+        ctx.drawImage(lg, c.width - w - pad, c.height - h - pad, w, h);
+        ctx.globalAlpha = 1;
+        save();
+      };
+      lg.src = logoSrc;
+    };
+    img.src = photoSrc;
+  }
+</script>
+</body>
+</html>
