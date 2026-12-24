@@ -20,6 +20,13 @@
    "name": "Single sunflower",
    "price": 90,
    "img": "images/my12l1a4.jpg"
+  },
+  {
+   "id": "my12nhpy",
+   "cat": "bouquet",
+   "name": "Sunflower bouquet",
+   "price": 250,
+   "img": "images/my12nhpy.jpg"
   }
  ]
 }
