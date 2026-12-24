@@ -27,6 +27,13 @@
    "name": "Sunflower bouquet",
    "price": 250,
    "img": "images/my12nhpy.jpg"
+  },
+  {
+   "id": "my12q5vr",
+   "cat": "punjabi",
+   "name": "Customized punjabi",
+   "price": 1000,
+   "img": "images/my12q5vr.jpg"
   }
  ]
 }
