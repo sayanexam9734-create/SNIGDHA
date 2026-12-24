@@ -27,6 +27,13 @@
    "name": "Sunflower bouquet",
    "price": 250,
    "img": "images/my12nhpy.jpg"
+  },
+  {
+   "id": "my12ydzm",
+   "cat": "punjabi",
+   "name": "Customized Hand-painted Panjabi 😍",
+   "price": 1000,
+   "img": "images/my12ydzm.jpg"
   }
  ]
 }
